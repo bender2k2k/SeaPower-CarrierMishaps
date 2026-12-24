@@ -19,6 +19,7 @@ namespace CarrierMishaps
             Do(h, AccessTools.Method(typeof(PlaneTakeOff), "onFixedUpdate"), post: nameof(TakeOffFixed));
             Do(h, AccessTools.Method(typeof(PlaneTakeOff), "onExit"), post: nameof(TakeOffExit));
             Do(h, AccessTools.Method(typeof(HelicopterTakeOff), "onExit"), post: nameof(HeliOff));
+            Do(h, AccessTools.Method(typeof(HandlePendingLaunchTask), "onUpdate"), pre: nameof(MayLaunch));
             Do(h, AccessTools.Constructor(typeof(CoolDownTask), new[] { typeof(FlightDeck), typeof(string), typeof(string), typeof(string), typeof(string), typeof(string), typeof(float), typeof(string) }), pre: nameof(CoolDown));
         }
 
@@ -55,6 +56,8 @@ namespace CarrierMishaps
         static void TakeOffFixed(PlaneTakeOff __instance) { try { Takeoff.Tick(__instance); } catch (Exception e) { Plugin.Once("Launching: " + e); } }
         static void TakeOffExit(PlaneTakeOff __instance) { try { Takeoff.Away(__instance); } catch (Exception e) { Plugin.Once("Launched: " + e); } }
         static void HeliOff(FlightDeckTask ____flightDeckTask) { try { Takeoff.HeliAway(____flightDeckTask); } catch (Exception e) { Plugin.Once("Helicopter off: " + e); } }
+
+        static bool MayLaunch(PendingLaunchTask ____launchTask) { try { return !RoughSea.Holds(____launchTask); } catch (Exception e) { Plugin.Once("Rough sea: " + e); return true; } }
 
         static void CoolDown(string iniRef, string squadronRef, string serialNumber, ref float coolDownDuration) { try { coolDownDuration = IntoBarrier.Repair(iniRef, squadronRef, serialNumber, coolDownDuration); } catch { } }
     }

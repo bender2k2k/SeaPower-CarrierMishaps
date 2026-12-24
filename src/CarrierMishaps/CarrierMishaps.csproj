@@ -19,6 +19,7 @@
     <Compile Include="Takeoff.cs" />
     <Compile Include="Helicopters.cs" />
     <Compile Include="Keys.cs" />
+    <Compile Include="RoughSea.cs" />
     <Compile Include="Patches.cs" />
   </ItemGroup>
 </Project>

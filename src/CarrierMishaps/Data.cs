@@ -55,14 +55,23 @@ namespace CarrierMishaps
             return Years[ini] = (y, last > 0 ? last : 9999);
         }
 
-        public static Figures Of(Aircraft a)
+        static Figures Raw(string ini)
         {
-            var d = Flat(a._obp._objectIniName); var (first, last) = YearsOf(a._obp._objectIniName);
-            var f = new Figures
+            var d = Flat(ini); var (first, last) = YearsOf(ini);
+            return new Figures
             {
                 EmptyMass = Num(d, "EmptyMass"), MaxFuel = Num(d, "MaxFuel"), Thrust = Num(d, "PerEngineMaxThrust"), ThrustWet = Num(d, "PerEngineMaxAfterburnerThrust"), Power = Num(d, "PerEngineMaxPower"),
-                Engines = Math.Max(1, (int)Num(d, "EngineCount")), Stall = Num(d, "StallSpeed"), Span = Num(d, "WingSpan"), PlanArea = Num(d, "BottomArea"), Year = first, LastYear = last, OneOut = Motors.Limps(a)
+                Engines = Math.Max(1, (int)Num(d, "EngineCount")), Stall = Num(d, "StallSpeed"), Span = Num(d, "WingSpan"), PlanArea = Num(d, "BottomArea"), Year = first, LastYear = last
             };
+        }
+
+        /// <summary>The type, not one aircraft: light, as she comes home.</summary>
+        public static Figures OfType(string ini) { Figures f = Raw(ini); return (f.Thrust > 0 || f.Power > 0) && f.Derive(0, Num(Flat(ini), "SpeedAndRange_Landing")) ? f : null; }
+        public static double EmptyOf(string ini) => Num(Flat(ini), "EmptyMass");
+
+        public static Figures Of(Aircraft a)
+        {
+            var d = Flat(a._obp._objectIniName); Figures f = Raw(a._obp._objectIniName); f.OneOut = Motors.Limps(a);
             if (f.EmptyMass <= 0) f.EmptyMass = a.Ap._emptyMass; if (f.MaxFuel <= 0) f.MaxFuel = a.Ap._maxFuel; if (f.Stall <= 0) f.Stall = a.Ap._stallSpeed; if (f.Span <= 0) f.Span = a.Ap._wingSpan;
             if (f.Thrust <= 0 && f.Power <= 0) { f.Thrust = a.Ap._maxDryThrust; f.ThrustWet = a.Ap._maxWetThrust; f.Engines = Math.Max(1, a.Ap._engineCount); }
             return f.Derive(a.Ap.Mass, Num(d, "SpeedAndRange_Landing")) ? f : null;
@@ -77,13 +86,14 @@ namespace CarrierMishaps
 
         public static int SkillOf(ObjectBase o) => o?._crew != null ? (int)o._crew.OverallSkill : 2;
 
-        public static Scene Round(ObjectBase ship, ObjectBase aircraft, bool straight)
+        public static Scene Round(ObjectBase ship, ObjectBase aircraft, bool straight) => Round(ship, SkillOf(aircraft), straight);
+        public static Scene Round(ObjectBase ship, int skill, bool straight)
         {
             var env = Singleton<SeaPower.Environment>.Instance; bool night = false; try { night = SensorUtils.IsNightOrWithinHoursOfNight(0f); } catch { }
             return new Scene
             {
                 Sea = env.SeaState, MissionYear = env.Year, Night = night, StraightDeck = straight, Length = ship._obp._length > 60f ? ship._obp._length : 250,
-                Skill = SkillOf(aircraft), WindOverDeck = Mathf.Clamp(13f + ship._velocityInKnots, 13f, 30f)
+                Skill = skill, WindOverDeck = Mathf.Clamp(13f + ship._velocityInKnots, 13f, 30f)
             };
         }
 

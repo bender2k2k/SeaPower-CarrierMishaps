@@ -1,4 +1,4 @@
-# Carrier Mishaps 0.2.0
+# Carrier Mishaps 0.3.0
 
 Flying from a ship can go wrong. Every approach to a deck with arresting wires is flown by a small model in its last twenty seconds; how it ends depends on:
 
@@ -38,6 +38,10 @@ Some early jets were worse than others of their time. The files already say whic
 ## Helicopters
 
 On every ship. The pilot waits for a quiet moment of the deck; if he finds none he goes round again. He can also topple over, and foul the deck until the wreck is pushed off, or slide overboard. Small ships, heavy seas, night and green crews make it worse; a haul-down system (`RecoveryAssistSystem`) makes it better.
+
+## The AI in rough seas
+
+Before launching, a ship of the AI asks the same model how her aircraft would come home. If more than 1.5 in a hundred would be lost, or half of the approaches would be in vain, she keeps them on board, ready, unless she is under attack (weapons coming at her, a hit, enemy aircraft within 90 miles or ships within 35, for a quarter of an hour afterwards) or knows of an important target within 300 miles: a carrier or a warship of 170 m or more. Launches ordered by the mission always go, and the player is never held back. Switch it off with `WaitsInRoughSea`.
 
 ## Accidents to order
 

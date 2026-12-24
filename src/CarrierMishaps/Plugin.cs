@@ -12,8 +12,8 @@ namespace CarrierMishaps
     [BepInPlugin(Guid, Name, Version)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "com.silvio.seapower.carriermishaps", Name = "Carrier Mishaps", Version = "0.2.0";
-        internal static ConfigEntry<Level> Frequency; internal static ConfigEntry<bool> AllAlerts; internal static ConfigEntry<float> FoulMin, FoulMax; internal static ConfigEntry<bool> Launches, Helicopters, EnginesStop; internal static ConfigEntry<KeyboardShortcut> KeyNext, KeyEngine;
+        public const string Guid = "com.silvio.seapower.carriermishaps", Name = "Carrier Mishaps", Version = "0.3.0";
+        internal static ConfigEntry<Level> Frequency; internal static ConfigEntry<bool> AllAlerts; internal static ConfigEntry<float> FoulMin, FoulMax; internal static ConfigEntry<bool> Launches, Helicopters, EnginesStop, AiWaits; internal static ConfigEntry<KeyboardShortcut> KeyNext, KeyEngine;
         static StreamWriter _file; static readonly HashSet<string> Said = new HashSet<string>();
 
         void Awake()
@@ -23,6 +23,7 @@ namespace CarrierMishaps
             Launches = Config.Bind("What", "Launches", true, "Weak catapults, aircraft that sink off the bow, engines that stop at the launch.");
             Helicopters = Config.Bind("What", "Helicopters", true, "Helicopters on moving decks: the pilot may go away and come back, topple or slide overboard.");
             EnginesStop = Config.Bind("What", "EnginesInFlight", true, "Engines of the aircraft of a ship can also stop in flight; far less often than at the launch.");
+            AiWaits = Config.Bind("AI", "WaitsInRoughSea", true, "In a sea that would cost her too many aircraft, a ship of the AI launches only if she is under attack or if there is an important target. The aircraft wait on board, ready. Launches ordered by the mission always go.");
             KeyNext = Config.Bind("Keys", "ForceNext", new KeyboardShortcut(KeyCode.M, KeyCode.LeftControl), "For the selected aircraft: chooses how her next landing ends, or her launch if she is on deck. Press again for the next choice.");
             KeyEngine = Config.Bind("Keys", "StopEngine", new KeyboardShortcut(KeyCode.M, KeyCode.LeftControl, KeyCode.LeftShift), "For the selected aircraft in flight: an engine stops now.");
             FoulMin = Config.Bind("Deck", "FouledMinutesMin", 4f, "Least time to clear the deck after an accident or a barrier engagement.");
@@ -45,7 +46,7 @@ namespace CarrierMishaps
         {
             if (_mission != null) try { Keys.Tick(); } catch (Exception e) { Plugin.Once("Keys: " + e); }
             object now = Globals._playerTaskforce; if (ReferenceEquals(now, _mission)) return;
-            _mission = now; Pass.Reset(); Wreck.Reset(); GoAround.Forget(); Barrier.Reset(); Data.Reset(); Motors.Reset(); Takeoff.Reset(); HeliPass.Reset(); Keys.Reset(); if (now != null) Plugin.Log("Mission started");
+            _mission = now; Pass.Reset(); Wreck.Reset(); GoAround.Forget(); Barrier.Reset(); Data.Reset(); Motors.Reset(); Takeoff.Reset(); HeliPass.Reset(); Keys.Reset(); RoughSea.Reset(); if (now != null) Plugin.Log("Mission started");
         }
 
         void FixedUpdate()

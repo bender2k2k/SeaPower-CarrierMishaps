@@ -3,7 +3,7 @@
 Flying from ships can go wrong: wave-offs, missed wires, the barrier, ramp strikes, weak catapults, engine failures, helicopters on moving decks. The odds come from the figures of the aircraft, the pilots, the ship and the sea.
 
 - **Steam Workshop:** not published yet
-- **Version:** 0.2.0
+- **Version:** 0.3.0
 - **Requires:** Anchor Chain
 - **Manual:** [docs/MANUAL.md](docs/MANUAL.md)
 

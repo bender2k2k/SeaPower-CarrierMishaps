@@ -22,12 +22,13 @@ namespace CarrierMishaps
         public static void Reset() { Failed.Clear(); Shown.Clear(); }
         public static Pass Of(FlightDeckTask t) => t != null && All.TryGetValue(t, out Pass p) ? p : null;
 
+        public static bool Wires(RecoveryPoint rp, out bool straight) { float turn = Mathf.Abs(Mathf.DeltaAngle(0f, rp._rotation)); straight = turn < 4f; return rp._allowedTypes.Contains(VehicleType.Plane) && (rp._isArrested || !straight); }
+
         public static void Begin(RecoveryTask t)
         {
             if (!(t._stateMachine?.CurrentState is Approach ap) || !(t.Vehicle is Aircraft a) || !(t._flightDeck?._baseObject is Vessel ship) || t._recoveryPoint == null) return;
-            RecoveryPoint rp = t._recoveryPoint; float turn = Mathf.Abs(Mathf.DeltaAngle(0f, rp._rotation));
-            if (!rp._allowedTypes.Contains(VehicleType.Plane) || !rp._isArrested && turn < 4f) return;      // Harriers and decks without wires: as in the game
-            var p = new Pass { Task = t, Approach = ap, Plane = a, Ship = ship, Point = rp, Straight = turn < 4f };
+            RecoveryPoint rp = t._recoveryPoint; if (!Wires(rp, out bool straight)) return;      // Harriers and decks without wires: as in the game
+            var p = new Pass { Task = t, Approach = ap, Plane = a, Ship = ship, Point = rp, Straight = straight };
             All.Remove(t); All.Add(t, p); p.FindStern(); p.AddWays();
         }
 
