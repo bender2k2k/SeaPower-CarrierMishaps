@@ -13,15 +13,20 @@ namespace CarrierMishaps
         static readonly Dictionary<ObjectBase, Ship> Ships = new Dictionary<ObjectBase, Ship>(); static readonly Dictionary<string, bool> Judged = new Dictionary<string, bool>();
         const float Nm = 27.559496f; const double Remember = 900, Most = .015;      // more than 1.5 aircraft lost in a hundred landings, or half of the approaches in vain
 
-        public static void Reset() { Ships.Clear(); Judged.Clear(); }
+        public static void Reset() { Ships.Clear(); Judged.Clear(); Ordered.Clear(); }
+
+        static readonly HashSet<AirStrike> Ordered = new HashSet<AirStrike>();
+        /// <summary>A strike that the mission itself sends, not one that the AI has thought of.</summary>
+        public static void Order(AirStrike s) => Ordered.Add(s);
+        static bool ByMission(AirStrike s) => s != null && (s._loadedFromSave || Ordered.Contains(s) || s._parentAirStrike != null && Ordered.Contains(s._parentAirStrike));
 
         public static bool Holds(PendingLaunchTask t)
         {
-            if (!Plugin.AiWaits.Value || t?.VehicleType == null || !(t._flightDeck?._baseObject is Vessel v) || v.AcceptsOrdersFromPlayer || v._taskforce == Globals._playerTaskforce || t._ltp != null && (t._ltp._fromScript || t._ltp._civRoute != null || t._ltp._airStrike?._isOrdered == true)) return false;
+            if (!Plugin.AiWaits.Value || t?.VehicleType == null || !(t._flightDeck?._baseObject is Vessel v) || v.AcceptsOrdersFromPlayer || v._taskforce == Globals._playerTaskforce || t._ltp != null && (t._ltp._fromScript || t._ltp._civRoute != null || ByMission(t._ltp._airStrike))) return false;
             Level l = Data.Now; if (l == Level.Off || l == Level.Showcase || Singleton<SeaPower.Environment>.Instance.SeaState < 4 || !TooRough(t, v)) return false;
             if (!Ships.TryGetValue(v, out Ship s)) Ships[v] = s = new Ship();
             double now = GameTime.missionElapsedTime; if (now >= s.Next) { s.Next = now + 15; string why = Why(v, s, now); if (why != s.Reason && why != null) Plugin.Log($"{Data.NameOf(v)} launches in spite of the sea: {why}"); s.Reason = why; }
-            bool important = t._ltp?._airStrike != null && t._ltp._airStrike._initialTargets.Any(Important); bool wait = s.Reason == null && !important;
+            AirStrike a = t._ltp?._airStrike; bool important = a != null && (a._initialTargets.Any(Important) || a._parentAirStrike?._initialTargets.Any(Important) == true); bool wait = s.Reason == null && !important;
             if (wait) Plugin.Once($"{Data.NameOf(v)}: the sea is too rough for {t.VehicleType._fileName}, her aircraft wait on board"); return wait;
         }
 
