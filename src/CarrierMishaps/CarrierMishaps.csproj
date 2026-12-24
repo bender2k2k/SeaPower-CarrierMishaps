@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>CarrierMishaps</AssemblyName>
+    <RootNamespace>CarrierMishaps</RootNamespace>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <!-- Listed one by one: the order of the files is part of a reproducible build. -->
+  <ItemGroup>
+    <Compile Include="AssemblyInfo.cs" />
+    <Compile Include="AnchorChainEntry.cs" />
+    <Compile Include="Plugin.cs" />
+    <Compile Include="Model.cs" />
+    <Compile Include="Data.cs" />
+    <Compile Include="Pass.cs" />
+    <Compile Include="States.cs" />
+    <Compile Include="Wreck.cs" />
+    <Compile Include="Barrier.cs" />
+    <Compile Include="Patches.cs" />
+  </ItemGroup>
+</Project>
