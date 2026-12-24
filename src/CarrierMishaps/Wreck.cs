@@ -14,7 +14,7 @@ namespace CarrierMishaps
         static readonly System.Reflection.MethodInfo Pilot = AccessTools.Method(typeof(ObjectBase), "SpawnPilot");
         static readonly Type Taxi = AccessTools.TypeByName("SeaPower.GroundTaxiPhysics"); static readonly System.Reflection.FieldInfo Move = AccessTools.Field(Taxi, "_allowMovement");
         static int _ramps;
-        enum Phase { Slide, Lie, Push, Fall }
+        enum Phase { Slide, Lie, Push, Fall, Sink }
 
         Aircraft _a; ObjectBase _ship; MotionController _mc; RecoveryPoint _rp; Phase _phase; Vector3 _dir, _v; float _speed, _brake, _drop, _tilt, _spin, _half, _bow; double _until; int _side; Vector3 _last; bool _inside, _onDeck;
         readonly List<(double at, Vector3 pos, Vector3 rot)> _seats = new List<(double, Vector3, Vector3)>();
@@ -52,6 +52,21 @@ namespace CarrierMishaps
             Data.Say(a, $"{Data.NameOf(a)} {string.Format(what, Data.NameOf(ship))}{(crew == 0 ? "" : out_ ? ": the crew ejects" : ramp ? ": nobody ejects" : "")}", true);
         }
 
+        /// <summary>Lost at the launch: into the sea ahead of the ship.</summary>
+        public static void Splash(Aircraft a, ObjectBase ship, FlightDeck deck, Sortie how)
+        {
+            bool fire = how == Sortie.EngineOut; int crew = string.IsNullOrEmpty(a.Ap._pilotIniName) ? 0 : a.Ap._pilotPositions.Count;
+            var w = new Wreck { _a = a, _ship = ship, _phase = Phase.Sink, _side = R < .5 ? -1 : 1 }; float v = Mathf.Max(35f, a._velocityInKnots * .514444f);
+            double year = Singleton<SeaPower.Environment>.Instance.Year, seat = Figures.Clamp((year - 1952) / 13, .2, 1) * Math.Max(.5, a.Ap._pilotEjectChance); bool out_ = Data.Now == Level.Showcase || R < .85 * seat;
+            if (out_) for (int i = 0; i < crew; i++) w._seats.Add((GameTime.missionElapsedTime + .5 + .45 * i, a.Ap._pilotPositions[i], a.Ap._pilotRotations.Count > 0 ? a.Ap._pilotRotations[Math.Min(i, a.Ap._pilotRotations.Count - 1)] : Vector3.zero)); else w._inside = true;
+            a._spawnTime = double.MaxValue; Vector3 ahead = a.transform.forward; a.transform.SetParent(null, true);
+            if (fire) a.SetAircraftOrHelicopterDestroyed(); else { a.setDestroyedFlag(); a.HasControl = false; }
+            w._mc = a.SetTaxiPhysicsModel(deck, false, false); Move.SetValue(w._mc, false);
+            w._v = Vector3.ProjectOnPlane(ahead, Vector3.up).normalized * v + ShipSpeed(ship) + Vector3.up * (how == Sortie.WeakCatapult ? -1f : .5f); w._brake = how == Sortie.WeakCatapult ? 6.5f : 3.5f; w._spin = -2.5f; w._tilt = w._side * (4f + 10f * (float)R); All.Add(w);
+            string what = how == Sortie.WeakCatapult ? "is launched too slowly by the catapult of {0} and falls into the sea ahead of her" : how == Sortie.EngineOut ? "loses " + (a.Ap._engineCount > 1 ? "an engine" : "the engine") + " as she leaves {0} and falls into the sea" : "sinks off the bow of {0} into the sea";
+            Data.Say(a, $"{Data.NameOf(a)} {string.Format(what, Data.NameOf(ship))}{(crew == 0 ? "" : out_ ? ": the crew ejects" : ": nobody ejects")}", true);
+        }
+
         static Vector3 ShipSpeed(ObjectBase s) => s.transform.forward * (s._velocityInKnots * .514444f);
 
         static void Burst(ObjectBase a)
@@ -76,8 +91,8 @@ namespace CarrierMishaps
 
         void End()
         {
-            if (!_onDeck) { if (_inside && _last.y < .05f && R < .35) Raft(); }
-            foreach (RecoveryPoint rp in new[] { _rp }) { rp._incomingObjects.RemoveAll(o => o == null || o == _a); rp.CleanUp(); }
+            if (!_onDeck) { if (_inside && _last.y < .05f && R < .35) Raft(_last, _ship); }
+            if (_rp != null) { RecoveryPoint rp = _rp; rp._incomingObjects.RemoveAll(o => o == null || o == _a); rp.CleanUp(); }
         }
 
         bool Tick(float dt, double now)
@@ -85,6 +100,11 @@ namespace CarrierMishaps
             if (_a == null || _ship == null) return false;
             for (int i = _seats.Count - 1; i >= 0; i--) if (now >= _seats[i].at) { var s = _seats[i]; _seats.RemoveAt(i); Pilot.Invoke(_a, new object[] { _a.Ap._pilotIniName, s.pos, s.rot }); }
             Transform t = _a.transform; _last = t.position;
+            if (_phase == Phase.Sink)
+            {
+                // off the bow without enough lift: she mushes down, nose up, one wing dropping
+                _v += Vector3.down * _brake * dt; _v = new Vector3(_v.x * (1f - .06f * dt), _v.y, _v.z * (1f - .06f * dt)); t.position += _v * dt / Data.M; t.Rotate(new Vector3(_spin * dt, 0f, _tilt * dt), Space.Self); return true;
+            }
             if (_phase == Phase.Fall)
             {
                 _v += Vector3.down * 9.81f * dt; t.position += _v * dt / Data.M; t.Rotate(new Vector3(-_spin * dt, 0f, _tilt * dt), Space.Self);
@@ -112,13 +132,13 @@ namespace CarrierMishaps
         void Over(float v) { Held.Remove(_rp); Fall(_ship.transform.TransformDirection(_dir) * Mathf.Max(2f, v) + ShipSpeed(_ship)); _spin = -20f; }
 
         /// <summary>Someone got out of the sinking aircraft: the same raft as after a parachute.</summary>
-        void Raft()
+        public static void Raft(Vector3 near, ObjectBase ship)
         {
             try
             {
-                Vector3 p = _last + new Vector3((float)(R - .5) * .6f, 0f, (float)(R - .5) * .6f); p.y = 0f; GeoPosition g = Utils.worldPositionFromUnityToLongLat(p, Globals._currentCenterTile);
-                Vessel raft = Singleton<ObjectsManager>.Instance.createShip("Default", "Default", "all_life_raft_single", Singleton<ObjectsManager>.Instance._listOfAllObjects.Count + 1, Singleton<SceneCreator>.Instance.GeoCenterPosition, g, 0, new Vector3(0f, (float)R * 360f, 0f), _ship._taskforce, "", true, _ship.Nation.Value);
-                if (raft != null) { raft.transform.position = p; raft._geoPosition = g; Data.Say(_ship, "Somebody got out: there is a raft astern of " + Data.NameOf(_ship), true); }
+                Vector3 p = near + new Vector3((float)(R - .5) * .6f, 0f, (float)(R - .5) * .6f); p.y = 0f; GeoPosition g = Utils.worldPositionFromUnityToLongLat(p, Globals._currentCenterTile);
+                Vessel raft = Singleton<ObjectsManager>.Instance.createShip("Default", "Default", "all_life_raft_single", Singleton<ObjectsManager>.Instance._listOfAllObjects.Count + 1, Singleton<SceneCreator>.Instance.GeoCenterPosition, g, 0, new Vector3(0f, (float)R * 360f, 0f), ship._taskforce, "", true, ship.Nation.Value);
+                if (raft != null) { raft.transform.position = p; raft._geoPosition = g; Data.Say(ship, "Somebody got out: there is a raft near " + Data.NameOf(ship), true); }
             }
             catch (Exception e) { Plugin.Once("Raft: " + e); }
         }

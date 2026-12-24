@@ -1,6 +1,6 @@
-# Carrier Mishaps 0.1.0
+# Carrier Mishaps 0.2.0
 
-Landing on a carrier can go wrong. Every approach to a deck with arresting wires is flown by a small model in its last twenty seconds; how it ends depends on:
+Flying from a ship can go wrong. Every approach to a deck with arresting wires is flown by a small model in its last twenty seconds; how it ends depends on:
 
 - **the aircraft**: spare thrust, approach speed, nose-high attitude, how quickly the engine answers (its first year of service). All of it comes from the files that already exist: nothing has to be added to aircraft or ships, of the game or of other mods;
 - **the pilots**: the training of the squadron, Green to Ultra;
@@ -21,11 +21,40 @@ The same rules hold for the player and for the AI.
 
 While the deck is fouled nobody lands: those on approach are waved off, the others wait, and catapults that share that part of the deck wait too. Crews who eject come down as usual and can be picked up. Ejection seats are less use at deck level the earlier the year.
 
+## Launches
+
+| | |
+|---|---|
+| Weak catapult | She leaves the deck too slowly and falls ahead of the ship. Common in the 1950s, almost unknown later. |
+| Sinks off the bow | Heavy, little spare thrust, a deck that pitches down at the wrong moment, or a late pull-up at night. |
+| Engine failure | With one engine she is lost. With two she may climb on the other: she turns back at once and lands with one engine, which is harder. Early engines may also catch fire. |
+
+## Engines
+
+The chance depends on the first year of the type and on the crew of the ship that maintains her (Green to Ultra), and is highest by far on the catapult. In flight an engine of the aircraft of a ship can stop too, much more rarely.
+
+Some early jets were worse than others of their time. The files already say which: a type of the 1950s that the navy withdrew after three or four years (`ServiceDate` of its squadrons) breaks down up to three times as often, landing gear included.
+
+## Helicopters
+
+On every ship. The pilot waits for a quiet moment of the deck; if he finds none he goes round again. He can also topple over, and foul the deck until the wreck is pushed off, or slide overboard. Small ships, heavy seas, night and green crews make it worse; a haul-down system (`RecoveryAssistSystem`) makes it better.
+
+## Accidents to order
+
+Select an aircraft or a helicopter:
+
+- **Ctrl+M** chooses how her next landing ends, or her launch if she is on deck. Press again for the next choice, until "left to chance".
+- **Ctrl+Shift+M** stops one of her engines now (in flight).
+
+They also work with `Frequency=Off`.
+
 ## Settings
 
 `BepInEx/config/com.silvio.seapower.carriermishaps.cfg`
 
 - `Frequency`: Off, Rare, Realistic (default), Dramatic. Showcase makes every kind of landing happen in turn.
+- `Launches`, `Helicopters`, `EnginesInFlight`: each part can be switched off.
+- `ForceNext`, `StopEngine`: the keys.
 - `AlertEveryFailedPass`: a message also for wave-offs and missed wires.
 - `FouledMinutesMin`, `FouledMinutesMax`.
 
@@ -38,6 +67,6 @@ CarrierMishaps=Dramatic
 
 ## Not yet
 
-Helicopters, launches, Harriers and decks without wires; fires and ammunition on deck; damage to the ship.
+Harriers and decks without wires (landings); fires and ammunition on deck; damage to the ship.
 
-Every landing is written in `BepInEx/CarrierMishaps/CarrierMishaps.log`, with the figures used.
+Every landing and launch is written in `BepInEx/CarrierMishaps/CarrierMishaps.log`, with the figures used.

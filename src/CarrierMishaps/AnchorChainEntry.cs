@@ -22,7 +22,7 @@ using UnityEngine;
 
 namespace CarrierMishaps;
 
-[ACPlugin("com.silvio.seapower.carriermishaps", "Carrier Mishaps", "0.1.0", null, null)]
+[ACPlugin("com.silvio.seapower.carriermishaps", "Carrier Mishaps", "0.2.0", null, null)]
 public class AnchorChainEntry : IAnchorChainMod
 {
 	public void TriggerEntryPoint()

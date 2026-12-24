@@ -75,13 +75,14 @@ namespace CarrierMishaps
         {
             Decided = true; Level level = Data.Now; string told = "";
             if (Wreck.Fouls(Point)) { End = Outcome.WaveOff; Fouled = true; _goAt = 600f; return; }
+            if (Keys.Take(Plane, out Outcome forced)) { End = forced; _goAt = 250f; Plugin.Log($"{Data.NameOf(Plane)}: {End}, by the keys"); return; }
             if (level == Level.Off) return;
-            if (level == Level.Showcase) { Outcome[] turn = { Outcome.WaveOff, Outcome.Miss, Outcome.Trap, Outcome.RampStrike, Outcome.DeckCrash, Outcome.RampStrike }; Shown.TryGetValue(Ship, out int n); End = turn[n % turn.Length]; Shown[Ship] = n + 1; }
+            if (level == Level.Showcase) { Outcome[] turn = { Outcome.WaveOff, Outcome.Miss, Outcome.Trap, Outcome.RampStrike, Outcome.DeckCrash, Outcome.RampStrike }; End = turn[Data.Turn(Shown, Ship) % turn.Length]; }
             else
             {
                 Figures f = Data.Of(Plane); if (f == null) { Plugin.Once("No figures for " + Plane._obp._objectIniName + ": its landings always succeed"); return; }
                 Scene c = Data.Round(Ship, Plane, Straight); End = Landing.Decide(f, c, level, Data.Rnd);
-                told = $" ({f.V:0} kn, {f.LandingMass:0} kg, spare thrust {f.Spare:0.00}, year {f.Year}, sea {c.Sea}, {(c.Night ? "night" : "day")}, {(ObjectBase.CrewSkill)c.Skill}, {c.Length:0} m {(Straight ? "straight" : "angled")} deck)";
+                told = $" ({f.V:0} kn, {f.LandingMass:0} kg, spare thrust {f.Spare:0.00}{(f.OneOut ? " on one engine" : "")}, year {f.Year}, sea {c.Sea}, {(c.Night ? "night" : "day")}, {(ObjectBase.CrewSkill)c.Skill}, {c.Length:0} m {(Straight ? "straight" : "angled")} deck)";
             }
             _goAt = 130f + 300f * (float)Data.Rnd.NextDouble();
             Plugin.Log($"{Plane._obp._objectIniName} {Data.NameOf(Plane)} -> {Data.NameOf(Ship)}: {End}{told}");
@@ -99,6 +100,8 @@ namespace CarrierMishaps
         public static bool Again(ObjectBase o) => o != null && Failed.ContainsKey(o);
         public static void Home(ObjectBase o) { if (o != null) Failed.Remove(o); }
 
+        static void Free(ObjectBase a) { FlightDeck fd = a._homeBase?._obp?._flightDeck; if (fd != null) { foreach (var rp in fd._recoveryPoints) rp.ReleaseObject(a); foreach (var e in fd._elevators) e.ReleaseObject(a); } }
+
         /// <summary>The game never lets an aircraft fall that has a carrier to go to, even with dry tanks. After a failed approach the fuel counts.</summary>
         public static void TickAll()
         {
@@ -107,10 +110,11 @@ namespace CarrierMishaps
             {
                 if (o == null || o.IsDestroyed) { Failed.Remove(o); continue; }
                 GoAround.Settle(o);
+                if (o is Helicopter h) { if (!h._isInFlight && h._hp._currentFuelMass <= 0f && h._flightDeckState == nameof(Circuit)) { Failed.Remove(o); Free(h); Data.Say(h, $"{Data.NameOf(h)} is out of fuel after failing to land: she ditches", true); h.transform.SetParent(null, true); h.SetAircraftOrHelicopterDestroyed(); } continue; }
                 if (!(o is Aircraft a) || a._isInFlight || a._obp._currentFuelMass > 0f || !(a._flightDeckState == nameof(Circuit) || a._flightDeckState == nameof(SeaPower.Approach))) continue;
                 Failed.Remove(o); ObjectBase ship = a._homeBase; int crew = a.Ap._pilotPositions.Count;
                 Data.Say(a, $"{Data.NameOf(a)} is out of fuel after failing to land{(ship != null ? " on " + Data.NameOf(ship) : "")}: {(crew > 0 ? "the crew ejects" : "she ditches")}", true);
-                FlightDeck fd = ship?._obp?._flightDeck; if (fd != null) { foreach (var rp in fd._recoveryPoints) rp.ReleaseObject(a); foreach (var e in fd._elevators) e.ReleaseObject(a); }
+                Free(a);
                 a.transform.SetParent(null, true); a.SetAircraftOrHelicopterDestroyed(); a.SetNoFuelFallPysicsModel();
             }
         }

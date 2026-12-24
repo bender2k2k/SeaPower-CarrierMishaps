@@ -15,6 +15,7 @@ foreach (var row in Expected.Rows) {
   Console.WriteLine($"{(ok?"ok  ":"DIFF")} {row.a,-6} sea {row.sea} {row.len} m {(row.night?"night":"day")} {(row.ax?"straight":"")}: accidents {acc:0.000}% ({row.acc:0.000}) waved off {wave:0.0} ({row.wave:0.0}) missed {miss:0.0} ({row.miss:0.0})");
 }
 foreach (Level lv in Enum.GetValues(typeof(Level))) { if (lv==Level.Showcase) continue; var f=P["F7U-3"]; var c=new Scene{Sea=5,Length=270,MissionYear=1956,StraightDeck=false}; var k=new int[5]; for(int i=0;i<200000;i++) k[(int)Landing.Decide(f,c,lv,r)]++; Console.WriteLine($"{lv}: trap {k[0]/2000.0:0.0}% wave-off {k[1]/2000.0:0.0}% miss {k[2]/2000.0:0.0}% ramp {k[3]/2000.0:0.000}% deck crash {k[4]/2000.0:0.000}%"); }
+Tables.Run(r);
 Console.WriteLine(bad==0?"ALL PASSED":bad+" FAILED"); return bad;
 static bool Near(double a,double b,int n){ double p=Math.Max(b/100,1e-5); return Math.Abs(a-b)/100 < 4.5*Math.Sqrt(2*p*(1-p)/n)+1e-5; }
 static double T(string k,int i)=>Expected.Num[k][i];

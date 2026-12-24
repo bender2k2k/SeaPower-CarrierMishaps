@@ -15,6 +15,10 @@ namespace CarrierMishaps
             Do(h, AccessTools.Method(typeof(Rollout), "onEnter"), post: nameof(RolloutEnter));
             Do(h, AccessTools.Method(typeof(Circuit), "onEnter"), post: nameof(CircuitEnter));
             Do(h, AccessTools.Method(typeof(FinishFlightDeckTask), "onEnter"), post: nameof(FinishEnter));
+            Do(h, AccessTools.Method(typeof(PlaneTakeOff), "onEnter"), post: nameof(TakeOffEnter));
+            Do(h, AccessTools.Method(typeof(PlaneTakeOff), "onFixedUpdate"), post: nameof(TakeOffFixed));
+            Do(h, AccessTools.Method(typeof(PlaneTakeOff), "onExit"), post: nameof(TakeOffExit));
+            Do(h, AccessTools.Method(typeof(HelicopterTakeOff), "onExit"), post: nameof(HeliOff));
             Do(h, AccessTools.Constructor(typeof(CoolDownTask), new[] { typeof(FlightDeck), typeof(string), typeof(string), typeof(string), typeof(string), typeof(string), typeof(float), typeof(string) }), pre: nameof(CoolDown));
         }
 
@@ -24,7 +28,7 @@ namespace CarrierMishaps
             catch (Exception e) { Plugin.Log($"Patch {pre ?? post}: {e.Message}"); }
         }
 
-        static void TaskMade(RecoveryTask __instance) { try { Pass.Begin(__instance); } catch (Exception e) { Plugin.Once("Task: " + e); } }
+        static void TaskMade(RecoveryTask __instance) { try { Pass.Begin(__instance); HeliPass.Begin(__instance); } catch (Exception e) { Plugin.Once("Task: " + e); } }
 
         static void ApproachFixed(FlightDeckTask ____flightDeckTask)
         {
@@ -34,7 +38,7 @@ namespace CarrierMishaps
 
         static void ApproachUpdate(FlightDeckTask ____flightDeckTask) { try { Pass.Of(____flightDeckTask)?.Steer(); } catch (Exception e) { Plugin.Once("Steer: " + e); } }
 
-        static void RolloutEnter(Rollout __instance) { if (!(__instance is IntoBarrier)) Pass.Home(__instance._flightDeckTask.Vehicle); }
+        static void RolloutEnter(Rollout __instance) { if (__instance is IntoBarrier) return; Pass.Home(__instance._flightDeckTask.Vehicle); Motors.Down(__instance._flightDeckTask.Vehicle); }
 
         static void RolloutUpdate(Rollout __instance) { try { Pass p = Pass.Of(__instance._flightDeckTask); if (p != null) Barrier.Want(p); } catch (Exception e) { Plugin.Once("Rollout: " + e); } }
 
@@ -44,7 +48,13 @@ namespace CarrierMishaps
         static void FinishEnter(FlightDeckTask ____flightDeckTask)
         {
             Pass p = Pass.Of(____flightDeckTask); if (p?.Plane != null && !p.Plane.IsDestroyed && p._goingRound) p.Plane._flightDeckState = nameof(Circuit);
+            HeliPass q = HeliPass.Of(____flightDeckTask); if (q?.Heli != null && !q.Heli.IsDestroyed && q.Round) q.Heli._flightDeckState = nameof(Circuit);
         }
+
+        static void TakeOffEnter(PlaneTakeOff __instance) { try { Takeoff.Begin(__instance); } catch (Exception e) { Plugin.Once("Launch: " + e); } }
+        static void TakeOffFixed(PlaneTakeOff __instance) { try { Takeoff.Tick(__instance); } catch (Exception e) { Plugin.Once("Launching: " + e); } }
+        static void TakeOffExit(PlaneTakeOff __instance) { try { Takeoff.Away(__instance); } catch (Exception e) { Plugin.Once("Launched: " + e); } }
+        static void HeliOff(FlightDeckTask ____flightDeckTask) { try { Takeoff.HeliAway(____flightDeckTask); } catch (Exception e) { Plugin.Once("Helicopter off: " + e); } }
 
         static void CoolDown(string iniRef, string squadronRef, string serialNumber, ref float coolDownDuration) { try { coolDownDuration = IntoBarrier.Repair(iniRef, squadronRef, serialNumber, coolDownDuration); } catch { } }
     }

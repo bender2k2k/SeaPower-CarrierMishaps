@@ -15,6 +15,10 @@
     <Compile Include="States.cs" />
     <Compile Include="Wreck.cs" />
     <Compile Include="Barrier.cs" />
+    <Compile Include="Motors.cs" />
+    <Compile Include="Takeoff.cs" />
+    <Compile Include="Helicopters.cs" />
+    <Compile Include="Keys.cs" />
     <Compile Include="Patches.cs" />
   </ItemGroup>
 </Project>
