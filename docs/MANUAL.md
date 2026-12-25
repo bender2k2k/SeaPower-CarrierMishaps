@@ -1,4 +1,6 @@
-# Carrier Mishaps 0.3.0
+# Carrier Mishaps 1.0.0
+
+Source code: https://github.com/bender2k2k/SeaPower-CarrierMishaps
 
 Flying from a ship can go wrong. Every approach to a deck with arresting wires is flown by a small model in its last twenty seconds; how it ends depends on:
 
@@ -68,6 +70,10 @@ A mission can choose for itself, and prevails, with a variable:
 [CampaignVariables]
 CarrierMishaps=Dramatic
 ```
+
+## Missions that start with aircraft in the air
+
+The game gives an airborne aircraft its home ship only if there is room for it on board. If the ship starts with a full hangar, give her a smaller air group in the mission (`CustomAirGroup=True` and the list of aircraft), or those aircraft will refuse to return.
 
 ## Not yet
 

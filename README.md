@@ -3,7 +3,7 @@
 Flying from ships can go wrong: wave-offs, missed wires, the barrier, ramp strikes, weak catapults, engine failures, helicopters on moving decks. The odds come from the figures of the aircraft, the pilots, the ship and the sea.
 
 - **Steam Workshop:** not published yet
-- **Version:** 0.3.0
+- **Version:** 1.0.0
 - **Requires:** Anchor Chain
 - **Manual:** [docs/MANUAL.md](docs/MANUAL.md)
 
@@ -28,6 +28,14 @@ The result is in `src/<project>/bin/Release/netstandard2.1/`. The build is deter
 ## Bench
 
 `tests/ModelBench` runs the landing model without the game and compares it with the program it was calibrated with.
+
+## Published builds
+
+The DLL on the Workshop is the one this source gives. Its SHA-256:
+
+| Version | File | SHA-256 |
+|---|---|---|
+| 1.0.0 | `CarrierMishaps.dll` | `7c2271db2257a2edc33c3bb5e78cf3980c25162ff583e989071e497e91afceaf` |
 
 ## License
 

@@ -12,7 +12,7 @@ namespace CarrierMishaps
     [BepInPlugin(Guid, Name, Version)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "com.silvio.seapower.carriermishaps", Name = "Carrier Mishaps", Version = "0.3.0";
+        public const string Guid = "com.silvio.seapower.carriermishaps", Name = "Carrier Mishaps", Version = "1.0.0";
         internal static ConfigEntry<Level> Frequency; internal static ConfigEntry<bool> AllAlerts; internal static ConfigEntry<float> FoulMin, FoulMax; internal static ConfigEntry<bool> Launches, Helicopters, EnginesStop, AiWaits; internal static ConfigEntry<KeyboardShortcut> KeyNext, KeyEngine;
         static StreamWriter _file; static readonly HashSet<string> Said = new HashSet<string>();
 
