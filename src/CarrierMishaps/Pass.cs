@@ -113,7 +113,7 @@ namespace CarrierMishaps
             foreach (ObjectBase o in Failed.Keys.ToList())
             {
                 if (o == null || o.IsDestroyed) { Failed.Remove(o); continue; }
-                GoAround.Settle(o);
+                GoAround.Settle(o); GoAround.Clean(o);
                 if (o is Helicopter h) { if (!h._isInFlight && h._hp._currentFuelMass <= 0f && h._flightDeckState == nameof(Circuit)) { Failed.Remove(o); Free(h); Data.Say(h, $"{Data.NameOf(h)} is out of fuel after failing to land: she ditches", true); h.transform.SetParent(null, true); h.SetAircraftOrHelicopterDestroyed(); } continue; }
                 if (!(o is Aircraft a) || a._isInFlight || a._obp._currentFuelMass > 0f || !(a._flightDeckState == nameof(Circuit) || a._flightDeckState == nameof(SeaPower.Approach))) continue;
                 Failed.Remove(o); ObjectBase ship = a._homeBase; int crew = a.Ap._pilotPositions.Count;

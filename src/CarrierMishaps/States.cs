@@ -11,6 +11,8 @@ namespace CarrierMishaps
     internal class GoAround : IState
     {
         static readonly Dictionary<ObjectBase, List<Vector3>> Routes = new Dictionary<ObjectBase, List<Vector3>>(); static readonly Dictionary<ObjectBase, int> Low = new Dictionary<ObjectBase, int>();
+        static readonly Dictionary<ObjectBase, KeyValuePair<int, double>> Wheels = new Dictionary<ObjectBase, KeyValuePair<int, double>>();      // gear still down: waypoints left when it may come up, and since when
+        static readonly HashSet<ObjectBase> Touched = new HashSet<ObjectBase>();
         readonly Pass _p; public bool Done; public int Priority { get; set; }
         public GoAround(Pass p) { _p = p; }
 
@@ -24,7 +26,7 @@ namespace CarrierMishaps
             Vector3 ahead = Quaternion.Euler(0f, rp._rotation, 0f) * Vector3.forward, deck = rp._position - Vector3.up * a._obp._onGroundPivot.y;
             var way = new List<Vector3> { deck + ahead * 1.6f + Vector3.up * (wires ? .03f : .22f), deck + ahead * 13f + Vector3.up * 1.1f };
             List<Vector3> usual = a.Ap._isLarge ? rp._largeCircuitWaypoints : rp._circuitWaypoints; int k = usual.FindIndex(v => v.z > 20f);
-            way.AddRange(usual.Skip(Math.Max(0, k))); Routes[a] = way;
+            way.AddRange(usual.Skip(Math.Max(0, k))); Routes[a] = way; if (wires) Touched.Add(a); else Touched.Remove(a);
             rp._lastUsageStartTime = GameTime.missionElapsedTime;      // the next one keeps her distance
             _p.Task._flightDeck.createCircuitTask(a, rp, _p.Task._elevator); _p._goingRound = Done = true;
         }
@@ -37,7 +39,15 @@ namespace CarrierMishaps
             ObjectBase a = t.Vehicle; if (a == null || !Routes.TryGetValue(a, out var way)) return;
             Routes.Remove(a); a.RemoveWaypoints(); c._circuitWaypoints = way;
             for (int i = 0; i < way.Count; i++) a.SetRelativeWaypointTask(way[i], t._flightDeck._baseObject, "CircuitWaypoint_" + i, true, true);
-            t.Info = "Going round again"; a._statusInfo = t.Info; Low[a] = way.Count - 2;
+            t.Info = "Going round again"; a._statusInfo = t.Info; Low[a] = way.Count - 2; Wheels[a] = new KeyValuePair<int, double>(Touched.Remove(a) ? way.Count - 1 : way.Count, -1);
+        }
+
+        /// <summary>Gear up once she climbs away; the next approach puts it down again, as every approach does.</summary>
+        public static void Clean(ObjectBase o)
+        {
+            if (!Wheels.TryGetValue(o, out var w)) return; if (o._flightDeckState != nameof(Circuit)) { Wheels.Remove(o); return; }
+            double now = GameTime.missionElapsedTime; if (w.Value < 0) { if (o.GetNumberOfWaypoints() <= w.Key) Wheels[o] = new KeyValuePair<int, double>(w.Key, now); return; }
+            if (now - w.Value < 3) return; Wheels.Remove(o); o.PlayCodeAnim("Gear_Retract");
         }
 
         /// <summary>Straight at the points while she is over the deck; from there on as in every pattern.</summary>
@@ -46,7 +56,7 @@ namespace CarrierMishaps
             if (!Low.TryGetValue(o, out int left) || o.GetNumberOfWaypoints() > left) return;
             Low.Remove(o); if (o is Aircraft a && a.Motioncontroller != null && a._flightDeckState == nameof(Circuit)) a.Motioncontroller._directPoint = false;
         }
-        public static void Forget() { Routes.Clear(); Low.Clear(); }
+        public static void Forget() { Routes.Clear(); Low.Clear(); Wheels.Clear(); Touched.Clear(); }
     }
 
     /// <summary>She hits the edge of the deck, or the gear gives way. The task ends with the aircraft; the wreck lives on by itself.</summary>

@@ -16,7 +16,7 @@ namespace CarrierMishaps
         static int _ramps;
         enum Phase { Slide, Lie, Push, Fall, Sink }
 
-        Aircraft _a; ObjectBase _ship; MotionController _mc; RecoveryPoint _rp; Phase _phase; Vector3 _dir, _v; float _speed, _brake, _drop, _tilt, _spin, _half, _bow; double _until; int _side; Vector3 _last; bool _inside, _onDeck;
+        Aircraft _a; ObjectBase _ship; MotionController _mc; RecoveryPoint _rp; Phase _phase; Vector3 _dir, _v; float _speed, _brake, _drop, _tilt, _spin, _half, _bow; double _until; int _side; Vector3 _last; bool _inside, _onDeck, _net;
         readonly List<(double at, Vector3 pos, Vector3 rot)> _seats = new List<(double, Vector3, Vector3)>();
 
         public static void Reset() { All.Clear(); Held.Clear(); IntoBarrier.Forget(); _ramps = 0; }
@@ -45,7 +45,10 @@ namespace CarrierMishaps
             else
             {
                 a.transform.SetParent(ship.transform, true); w._onDeck = true; w._speed = v * (ramp ? .75f : 1f); w._drop = ramp ? 1.6f : 1.1f; w._tilt = w._side * (6f + 8f * (float)R);
-                float room = (p.Straight ? 90f : 110f) + 60f * (float)R; w._brake = w._speed * w._speed / (2f * room); w._spin = w._side * (6f + 16f * (float)R); Hold(p.Point, GameTime.missionElapsedTime + 120);
+                float room = (p.Straight ? 90f : 110f) + 60f * (float)R;
+                // on a straight deck the barrier is up: no wreck gets past it
+                if (p.Straight) { float net = Vector3.Dot(Barrier.Place(p.Point) - a.transform.localPosition, ahead) * Data.M - .5f * Mathf.Max(8f, a._obp._length); if (net > 5f && room > net) { room = net; w._net = true; } }
+                w._brake = w._speed * w._speed / (2f * room); w._spin = w._side * (6f + 16f * (float)R); Hold(p.Point, GameTime.missionElapsedTime + 120);
             }
             All.Add(w);
             string what = back ? "hits the edge of the deck of {0} and falls into the sea" : ramp ? "hits the edge of the deck of {0} and burns on it" : "breaks her landing gear on the deck of {0}";
@@ -113,6 +116,7 @@ namespace CarrierMishaps
             Hold(_rp, now + 20); Vector3 at = t.localPosition; float deck = _rp._position.y - _a._obp._onGroundPivot.y;
             at.y = Mathf.MoveTowards(at.y, deck - _drop / Data.M, 4f * dt / Data.M);
             Vector3 e = t.localEulerAngles; e.x = Mathf.MoveTowardsAngle(e.x, 0f, 20f * dt); e.z = Mathf.MoveTowardsAngle(e.z, _tilt, 40f * dt);
+            if (_phase == Phase.Slide || _phase == Phase.Lie && _net) Barrier.Keep(_rp);
             if (_phase == Phase.Slide)
             {
                 at += _dir * (_speed * dt / Data.M); e.y += _spin * dt * Mathf.Clamp01(_speed / 25f); _speed -= _brake * dt; _mc?.SetVelocity(Mathf.Max(0f, _speed));

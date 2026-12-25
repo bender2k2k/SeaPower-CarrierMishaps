@@ -33,6 +33,9 @@ namespace CarrierMishaps
         /// <summary>She has stopped in the wires, or she is being drawn out of the net: down with it, also if another is already on approach.</summary>
         public static void Lower(Pass p) { Barrier b = Get(p); if (b == null) return; b._low = GameTime.missionElapsedTime; }
 
+        /// <summary>A wreck slides towards it, or lies in it: it stays up.</summary>
+        public static void Keep(RecoveryPoint rp) { if (rp != null && All.TryGetValue(rp, out Barrier b)) b._seen = GameTime.missionElapsedTime; }
+
         /// <summary>Flat on the deck: she may taxi over it.</summary>
         public static bool Down(Pass p) { Barrier b = Get(p); return b == null || b._go == null || b._up < .03f; }
 
