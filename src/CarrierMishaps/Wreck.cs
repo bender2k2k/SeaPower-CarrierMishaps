@@ -49,7 +49,7 @@ namespace CarrierMishaps
             }
             All.Add(w);
             string what = back ? "hits the edge of the deck of {0} and falls into the sea" : ramp ? "hits the edge of the deck of {0} and burns on it" : "breaks her landing gear on the deck of {0}";
-            Data.Say(a, $"{Data.NameOf(a)} {string.Format(what, Data.NameOf(ship))}{(crew == 0 ? "" : out_ ? ": the crew ejects" : ramp ? ": nobody ejects" : "")}", true);
+            Data.Say(a, $"{Data.NameOf(a)} {string.Format(what, Data.NameOf(ship))}{(crew == 0 ? "" : out_ ? ": the crew ejects" : ramp ? ": no parachutes" : "")}", true);
         }
 
         /// <summary>Lost at the launch: into the sea ahead of the ship.</summary>
@@ -64,7 +64,7 @@ namespace CarrierMishaps
             w._mc = a.SetTaxiPhysicsModel(deck, false, false); Move.SetValue(w._mc, false);
             w._v = Vector3.ProjectOnPlane(ahead, Vector3.up).normalized * v + ShipSpeed(ship) + Vector3.up * (how == Sortie.WeakCatapult ? -1f : .5f); w._brake = how == Sortie.WeakCatapult ? 6.5f : 3.5f; w._spin = -2.5f; w._tilt = w._side * (4f + 10f * (float)R); All.Add(w);
             string what = how == Sortie.WeakCatapult ? "is launched too slowly by the catapult of {0} and falls into the sea ahead of her" : how == Sortie.EngineOut ? "loses " + (a.Ap._engineCount > 1 ? "an engine" : "the engine") + " as she leaves {0} and falls into the sea" : "sinks off the bow of {0} into the sea";
-            Data.Say(a, $"{Data.NameOf(a)} {string.Format(what, Data.NameOf(ship))}{(crew == 0 ? "" : out_ ? ": the crew ejects" : ": nobody ejects")}", true);
+            Data.Say(a, $"{Data.NameOf(a)} {string.Format(what, Data.NameOf(ship))}{(crew == 0 ? "" : out_ ? ": the crew ejects" : ": no parachutes")}", true);
         }
 
         static Vector3 ShipSpeed(ObjectBase s) => s.transform.forward * (s._velocityInKnots * .514444f);
@@ -138,7 +138,7 @@ namespace CarrierMishaps
             {
                 Vector3 p = near + new Vector3((float)(R - .5) * .6f, 0f, (float)(R - .5) * .6f); p.y = 0f; GeoPosition g = Utils.worldPositionFromUnityToLongLat(p, Globals._currentCenterTile);
                 Vessel raft = Singleton<ObjectsManager>.Instance.createShip("Default", "Default", "all_life_raft_single", Singleton<ObjectsManager>.Instance._listOfAllObjects.Count + 1, Singleton<SceneCreator>.Instance.GeoCenterPosition, g, 0, new Vector3(0f, (float)R * 360f, 0f), ship._taskforce, "", true, ship.Nation.Value);
-                if (raft != null) { raft.transform.position = p; raft._geoPosition = g; Data.Say(ship, "Somebody got out: there is a raft near " + Data.NameOf(ship), true); }
+                if (raft != null) { raft.transform.position = p; raft._geoPosition = g; Data.Say(ship, "Somebody got out of the sinking aircraft: there is a raft near " + Data.NameOf(ship), true); }
             }
             catch (Exception e) { Plugin.Once("Raft: " + e); }
         }
