@@ -35,7 +35,7 @@ The DLL on the Workshop is the one this source gives. Its SHA-256:
 
 | Version | File | SHA-256 |
 |---|---|---|
-| 1.0.0 | `CarrierMishaps.dll` | `0e2763cc8c0888d5f7bccfafa6f5a871fdd513ccbeea87a33e0eb46552f06b18` |
+| 1.0.0 | `CarrierMishaps.dll` | `2dc3ee1ad0353cbfa41176729dc4b9b0f05a30ab34da78454520e6494f5b1243` |
 
 ## License
 

@@ -49,12 +49,14 @@ namespace CarrierMishaps
             from.Insert(1, new StateMachine.Transition(net, () => Decided && End == Outcome.Miss && Straight && Approach.IsFinished));
             from.Insert(2, new StateMachine.Transition(round, () => Decided && (End == Outcome.WaveOff && Distance < _goAt || End == Outcome.Miss && !Straight && Approach.IsFinished)));
             Task.At(round, finish, () => round.Done); Task.At(crash, finish, () => true);
+            // nobody leaves the landing area before the barrier is flat
+            if (Straight) ways[roll] = ways[roll].Select(x => new StateMachine.Transition(x.To, () => x.Condition() && Barrier.Down(this))).ToList();
             Elevator e = Task._elevator;
             foreach (IState to in ways[roll].Select(x => x.To).Distinct().ToList())
             {
-                if (to is ClearRunway) Task.At(net, to, () => net.Finished && !e._closeDoorsAfterTaxi && !e._startsLowered);
-                else if (to is OpenHangarDoors) Task.At(net, to, () => net.Finished && e._closeDoorsAfterTaxi);
-                else if (to is RaiseElevator) Task.At(net, to, () => net.Finished && !e._closeDoorsAfterTaxi && e._startsLowered);
+                if (to is ClearRunway) Task.At(net, to, () => net.Finished && Barrier.Down(this) && !e._closeDoorsAfterTaxi && !e._startsLowered);
+                else if (to is OpenHangarDoors) Task.At(net, to, () => net.Finished && Barrier.Down(this) && e._closeDoorsAfterTaxi);
+                else if (to is RaiseElevator) Task.At(net, to, () => net.Finished && Barrier.Down(this) && !e._closeDoorsAfterTaxi && e._startsLowered);
             }
         }
 
@@ -69,6 +71,7 @@ namespace CarrierMishaps
             if (Plane == null || Plane.IsDestroyed || Ship == null) return;
             float d = Distance;
             if (!Decided) { if (d < 700f && Plane.GetNumberOfWaypoints() < 2) Decide(); return; }
+            if (End == Outcome.Miss && Straight && d > 150f && d < 400f && Barrier.Blocked(this)) { End = Outcome.WaveOff; Fouled = true; _goAt = 1e6f; }      // no barrier to stop her
             if (End == Outcome.Trap && Wreck.Fouls(Point) && d > 150f) { End = Outcome.WaveOff; Fouled = true; _goAt = 1e6f; }
         }
 

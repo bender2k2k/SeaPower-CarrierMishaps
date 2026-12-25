@@ -17,6 +17,7 @@ The same rules hold for the player and for the AI.
 | Waved off | Goes round for another approach. |
 | Missed wires, angled deck | Touches, opens up and goes round. |
 | Missed wires, straight deck | Stops in the barrier. The aircraft needs 4 to 24 hours of repairs, the deck is fouled for some minutes. |
+| The barrier | On a straight deck it goes up when an aircraft is landing. It comes down once she has stopped in the wires or, if she ended in the net, when she is moved. It stays down while she taxies over it, even with another aircraft on approach. |
 | Ramp strike | Hits the edge of the deck: falls into the sea, or burns on the deck. |
 | Deck crash | The landing gear gives way: she slides, stops, and is pushed over the side. |
 | Out of fuel | After a failed approach the tanks count: when they are dry, the crew ejects. |

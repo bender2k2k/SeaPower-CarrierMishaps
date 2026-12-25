@@ -42,7 +42,7 @@ namespace CarrierMishaps
 
         static void RolloutEnter(Rollout __instance) { if (__instance is IntoBarrier) return; Pass.Home(__instance._flightDeckTask.Vehicle); Motors.Down(__instance._flightDeckTask.Vehicle); }
 
-        static void RolloutUpdate(Rollout __instance) { try { Pass p = Pass.Of(__instance._flightDeckTask); if (p != null) Barrier.Want(p); } catch (Exception e) { Plugin.Once("Rollout: " + e); } }
+        static void RolloutUpdate(Rollout __instance) { try { Pass p = Pass.Of(__instance._flightDeckTask); if (p == null) return; bool still = __instance is IntoBarrier net ? net.Freed : __instance.IsFinished; if (still) Barrier.Lower(p); else Barrier.Want(p); } catch (Exception e) { Plugin.Once("Rollout: " + e); } }
 
         static void CircuitEnter(Circuit __instance, FlightDeckTask ____flightDeckTask) { try { GoAround.Fly(__instance, ____flightDeckTask); } catch (Exception e) { Plugin.Once("Circuit: " + e); } }
 

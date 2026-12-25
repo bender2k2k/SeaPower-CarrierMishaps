@@ -67,6 +67,8 @@ namespace CarrierMishaps
         public IntoBarrier(Pass p) : base(p.Task) { _p = p; }
 
         public bool Stopped => _motionController != null && Mathf.Abs(_motionController.Velocity) <= 1E-05f;
+        /// <summary>She is being moved: the net comes down.</summary>
+        public bool Freed => Stopped && _said && GameTime.missionElapsedTime >= _clear - 40;
         public bool Finished => Stopped && _clear > 0 && GameTime.missionElapsedTime > _clear && _back;
 
         public override void onEnter()
